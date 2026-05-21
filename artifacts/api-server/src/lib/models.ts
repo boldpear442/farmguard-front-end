@@ -1,7 +1,18 @@
 import { logger } from "./logger";
 
-const IMAGE_MODEL_URL = process.env.IMAGE_MODEL_URL ?? "";
-const FEATURE_MODEL_URL = process.env.FEATURE_MODEL_URL ?? "";
+function parseModelUrl(raw: string | undefined): string {
+  if (!raw) return "";
+  try {
+    new URL(raw);
+    return raw;
+  } catch {
+    logger.warn({ raw }, "Model URL env var is not a valid URL — ignoring it and using mock results");
+    return "";
+  }
+}
+
+const IMAGE_MODEL_URL = parseModelUrl(process.env.IMAGE_MODEL_URL);
+const FEATURE_MODEL_URL = parseModelUrl(process.env.FEATURE_MODEL_URL);
 
 export interface DetectionOutput {
   detectedDisease: string;

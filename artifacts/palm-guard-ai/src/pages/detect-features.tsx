@@ -24,7 +24,7 @@ const schema = z.object({
   moisture: z.coerce.number().min(0),
   salinity: z.coerce.number().min(0),
   ph: z.coerce.number().min(0).max(14),
-  frontsCount: z.coerce.number().int().min(0),
+  frondsCount: z.coerce.number().int().min(0),
   leafColor: z.string().min(1).max(9),
   irrigationUniformity: z.coerce.number().min(0).max(1),
   rootZoneVariance: z.coerce.number().min(0),
@@ -69,7 +69,7 @@ const fields = [
   { name: "moisture" as const, en: "Moisture (%)", ar: "الرطوبة (%)", type: "number" },
   { name: "salinity" as const, en: "Salinity (dS/m)", ar: "الملوحة (dS/m)", type: "number" },
   { name: "ph" as const, en: "pH", ar: "الحموضة pH", type: "number" },
-  { name: "frontsCount" as const, en: "Fronds Count", ar: "عدد السعف", type: "number" },
+  { name: "frondsCount" as const, en: "Fronds Count", ar: "عدد السعف", type: "number" },
   { name: "leafColor" as const, en: "Leaf Color", ar: "لون الورقة", type: "text" },
   { name: "irrigationUniformity" as const, en: "Irrigation Uniformity (0-1)", ar: "انتظام الري (0-1)", type: "number" },
   { name: "rootZoneVariance" as const, en: "Root Zone Variance", ar: "تباين منطقة الجذر", type: "number" },
@@ -84,6 +84,7 @@ export default function DetectFeatures() {
   const { language } = useTranslation();
   const [, setLocation] = useLocation();
   const [result, setResult] = useState<DetectionResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const detectMutation = useDetectByFeatures();
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export default function DetectFeatures() {
       moisture: 60,
       salinity: 2,
       ph: 7,
-      frontsCount: 25,
+      frondsCount: 25,
       leafColor: "green",
       irrigationUniformity: 0.8,
       rootZoneVariance: 0.1,
@@ -112,25 +113,13 @@ export default function DetectFeatures() {
   });
 
   const onSubmit = (values: FormValues) => {
-    const payload = {
-      palmVariety: values.palmVariety,
-      age: values.age,
-      height: values.height,
-      trunkDiam: values.trunkDiam,
-      moisture: values.moisture,
-      salinity: values.salinity,
-      ph: values.ph,
-      frondsCount: values.frontsCount,
-      leafColor: values.leafColor,
-      irrigationUniformity: values.irrigationUniformity,
-      rootZoneVariance: values.rootZoneVariance,
-      canopyTempDelta: values.canopyTempDelta,
-      irrigationVolLH: values.irrigationVolLH,
-      frondHealthRatio: values.frondHealthRatio,
-      phenologicalStage: values.phenologicalStage,
-    };
-    detectMutation.mutate({ data: payload }, {
+    setErrorMsg(null);
+    detectMutation.mutate({ data: values }, {
       onSuccess: (data) => setResult(data),
+      onError: (err) => {
+        const msg = err instanceof Error ? err.message : "Detection failed. Please try again.";
+        setErrorMsg(msg);
+      },
     });
   };
 
@@ -183,6 +172,11 @@ export default function DetectFeatures() {
                         <><BarChart2 className="h-4 w-4 mr-2" />{language === "ar" ? "تشخيص بالخصائص" : "Diagnose"}</>
                       )}
                     </Button>
+                    {errorMsg && (
+                      <div className="mt-3 rounded-md bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+                        {errorMsg}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </form>
