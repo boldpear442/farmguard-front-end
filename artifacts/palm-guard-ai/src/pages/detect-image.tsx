@@ -71,10 +71,12 @@ export default function DetectImage() {
 
   const handleDetect = () => {
     if (!selectedFile) return;
-    const formData = new FormData();
-    formData.append("image", selectedFile);
-    if (variety) formData.append("palmVariety", variety);
-    detectMutation.mutate({ data: formData as unknown as { image: Blob; palmVariety?: "swessy" | "barhy" | "magdool" } }, {
+    detectMutation.mutate({
+      data: {
+        image: selectedFile,
+        ...(variety ? { palmVariety: variety as "swessy" | "barhy" | "magdool" } : {}),
+      },
+    }, {
       onSuccess: (data) => setResult(data),
     });
   };
