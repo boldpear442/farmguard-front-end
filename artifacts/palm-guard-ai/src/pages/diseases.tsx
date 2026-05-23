@@ -20,7 +20,7 @@ export default function Diseases() {
   const { language } = useTranslation();
   const [query, setQuery] = useState("");
   const { data: diseases, isLoading } = useGetDiseases({ query: { queryKey: getGetDiseasesQueryKey() } });
-
+  
   const filtered = diseases?.filter((d) => {
     const q = query.toLowerCase();
     return (
@@ -78,7 +78,7 @@ export default function Diseases() {
                           <CardTitle className="text-base leading-tight">
                             {language === "ar" ? d.nameAr : d.nameEn}
                           </CardTitle>
-                          <span className={`px-2 py-0.5 rounded-full border text-xs font-medium flex-shrink-0 ${sev.cls}`}>
+                          <span className={`px-2 py-0.5 rounded-full border text-xs font-medium shrink-0 ${sev.cls}`}>
                             {language === "ar" ? sev.ar : sev.en}
                           </span>
                         </div>
